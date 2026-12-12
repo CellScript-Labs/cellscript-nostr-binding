@@ -38,11 +38,20 @@ External code and event-signature validity require [separate VM checks](../../do
 
 ## Reproduce
 
-Provide a Git checkout containing the research commit. The optional second
-checkout supplies the pinned Rust SDK. The runner fetches that SDK if omitted.
+From the repository root, fetch [public commit c4a998a8](https://github.com/CellScript-Labs/CellScript/commit/c4a998a866828cec0de1178e6cda8c3317b345a0)
+by its full hash. The detached checkout is independent of the current
+branch tip. The replay script fetches the pinned Rust SDK. To reuse
+a local SDK checkout containing the exact revision, pass its path as
+the second argument.
 
 ```sh
-./research/admission/replay.sh /path/to/CellScript /path/to/ckb-sdk-rust
+pin=$(cat research/admission/compiler.rev)
+compiler="$PWD/.deps/CellScript-$pin"
+git init --quiet "$compiler"
+git -C "$compiler" fetch --depth=1 --no-tags https://github.com/CellScript-Labs/CellScript.git "$pin"
+git -C "$compiler" checkout --quiet --detach "$pin"
+test "$(git -C "$compiler" rev-parse HEAD)" = "$pin"
+./research/admission/replay.sh "$compiler"
 ```
 
 The runner first verifies the ordinary public suite. It extracts both

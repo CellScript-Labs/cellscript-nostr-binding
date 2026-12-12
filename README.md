@@ -60,8 +60,10 @@ checks artifacts, runs the upstream tests and reproduces the VM snapshot.
 The second includes the first and verifies the signed archive offline after
 dependency setup. The last starts a fresh local node at [this revision](node/ckb.rev).
 It can build CKB if the path is omitted and Rust 1.95.0 is installed.
-The optional research experiments use separately pinned compiler checkouts.
-No shared compiler workspace is required for the public run.
+The [admission replay](research/admission/README.md#reproduce) and
+[origin precheck](research/type-id-exec/README.md#reproduce) each include
+a checkout example using the full public compiler commit hash. The
+baseline replay requires neither research checkout.
 
 Use these programs only in reviewed research environments. The trials use
 Data2 Script identities. Existing Cells and clients still need their original

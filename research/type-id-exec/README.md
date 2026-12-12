@@ -36,20 +36,25 @@ cost of successful operations in this sample.
 
 ## Reproduce
 
-This opt-in experiment requires a compiler checkout containing the research
-commit. Its availability is independent of the public build. The ordinary
-`./scripts/check.sh` and `./scripts/replay-signed.sh` only use the published
-compiler pin and the original verifier archive. No research revision is
-fetched or compiled by those scripts.
-
-To run the optional check, use a dedicated compiler checkout at the
-revision in `compiler.rev` here. Place the [pinned Rust SDK](../admission/sdk.rev)
-in a sibling directory called `ckb-sdk-rust` as required by that workspace.
-Build with `cargo build --locked -p cellscript --bin cellc` there. From
-the Nostr Binding repository supply the resulting executable.
+From the repository root, fetch [public commit 61524266](https://github.com/CellScript-Labs/CellScript/commit/615242669ab22d2dd76ed0654eb7f35fdc7acefd)
+by its full hash. The preparation script places the [pinned Rust
+SDK](../admission/sdk.rev) beside the detached compiler checkout.
+The baseline scripts remain independent of this experiment.
 
 ```sh
-./research/type-id-exec/replay.sh /absolute/path/to/CellScript/target/debug/cellc
+./scripts/prepare.sh --sdk
+pin=$(cat research/type-id-exec/compiler.rev)
+compiler="$PWD/.deps/CellScript-$pin"
+git init --quiet "$compiler"
+git -C "$compiler" fetch --depth=1 --no-tags https://github.com/CellScript-Labs/CellScript.git "$pin"
+git -C "$compiler" checkout --quiet --detach "$pin"
+test "$(git -C "$compiler" rev-parse HEAD)" = "$pin"
+(
+  cd "$compiler"
+  unset CARGO_TARGET_DIR
+  CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked -p cellscript --bin cellc
+)
+./research/type-id-exec/replay.sh "$compiler/target/debug/cellc"
 ```
 
 The script verifies the archived refusal, checks the production artifact
