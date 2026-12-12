@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+module nostr::binding;
+
+private const ARGS: u64 = 53;
+
+public action verify() -> u64 {
+    let inputs = ckb::cell_count(source::group_input(0));
+    if inputs > 0 {
+        if ckb::cell_type_size(source::group_input(0)) != ARGS + 64 { return 52; }
+    } else {
+        if ckb::cell_type_size(source::group_output(0)) != ARGS + 64 { return 52; }
+    }
+    let outputs = ckb::cell_count(source::group_output(0));
+    if inputs > 1 || outputs > 1 { return 59; }
+    // Transfer and destruction have no event or verifier dependency.
+    if inputs == 1 { return 0; }
+    require outputs == 1;
+
+    // Mint needs the signed event in WitnessArgs.output_type at the group output.
+    // The immutable original verifier also checks its ID, origin tag and signature.
+    let verifier = Hash::from_bytes(b"\xee\x39\xc9\x44\xc5\xbe\xa6\x85\x7d\x1b\x55\xfc\x1d\x4f\xf9\xfc\x1e\x22\xe5\x9f\xd8\x9d\x1a\x0f\xed\x8e\x6e\xab\xc0\x8d\xda\x66");
+    let count = ckb::cell_count(source::cell_dep(0));
+    let mut found = count;
+    for i in 0..count {
+        if ckb::cell_data_hash_field(source::cell_dep(i)) == verifier {
+            found = i;
+            break;
+        }
+    }
+    require found < count;
+    ckb::trusted_exec_cell_dep_u8_args(found, Hash::from_bytes(b"\xee\x39\xc9\x44\xc5\xbe\xa6\x85\x7d\x1b\x55\xfc\x1d\x4f\xf9\xfc\x1e\x22\xe5\x9f\xd8\x9d\x1a\x0f\xed\x8e\x6e\xab\xc0\x8d\xda\x66"), 0, 0, 0, 0, 0);
+    require false;
+    return 1;
+}
