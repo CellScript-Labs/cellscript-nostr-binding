@@ -98,3 +98,7 @@ its transfer adds 3,069 cycles over the public binding. Evaluate generic
 bounded Script slices and path-sensitive frame allocation. A narrower
 trusted primitive would need a reviewed event and signing interface.
 Small front-end ELF sizes cannot establish zero abstraction cost.
+
+## 0.40 signed replay · b52e7e278 · Verified scope
+
+Run the [signed study](research/admission/) with the pinned compiler and SDK. Both programs retain their deployed identities. Nine signed transactions reproduce exactly in each mode. Three upstream-only transactions still reject the empty artifact list. The regenerated ledger differs only in its compiler revision. This result covers completed transactions. It leaves automatic signing and untested compositions open.

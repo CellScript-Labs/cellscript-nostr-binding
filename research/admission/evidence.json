@@ -93,7 +93,7 @@
       "strict_issues": 0
     }
   },
-  "compiler": "c4a998a866828cec0de1178e6cda8c3317b345a0",
+  "compiler": "b52e7e27804424cbd42f3ed31f51051c5a4ad73a",
   "deployment": "0x17bb345b3b5c1e418a3ca372150e17446e02f748011b05798a55a51731fea052",
   "network": {
     "chain_id": "ckb_integration_test",

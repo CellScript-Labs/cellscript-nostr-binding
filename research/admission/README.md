@@ -1,7 +1,13 @@
 # Two assurance modes on the same signed transactions
 
+## 0.40 signed replay
+
+[Compiler b52e7e278](https://github.com/CellScript-Labs/CellScript/commit/b52e7e27804424cbd42f3ed31f51051c5a4ad73a) replaces [the earlier study pin](https://github.com/CellScript-Labs/CellScript/commit/c4a998a866828cec0de1178e6cda8c3317b345a0) for this replay. Both programs retain their deployed identities. Nine signed transactions reproduce exactly in each mode. Three upstream-only transactions still reject the empty artifact list. The regenerated ledger differs only in its compiler revision. The signed archive and the original translation pin stay fixed. The signed-admission CI job fetches the two pinned dependencies and runs the full replay.
+
+## Scope
+
 [Evidence](evidence.json) binds the [signed archive](../../docs/signed.json),
-[compiler c4a998a8](compiler.rev), [SDK 1fbf3d4c](sdk.rev) and both source
+[compiler b52e7e27](compiler.rev), [SDK 1fbf3d4c](sdk.rev) and both source
 files. The research compiler produces the same ELF bytes as the
 [public compiler](../../compiler.rev). One actual deployment therefore
 serves both checks. Each mode generates TypeScript builder manifests
@@ -38,7 +44,7 @@ External code and event-signature validity require [separate VM checks](../../do
 
 ## Reproduce
 
-From the repository root, fetch [public commit c4a998a8](https://github.com/CellScript-Labs/CellScript/commit/c4a998a866828cec0de1178e6cda8c3317b345a0)
+From the repository root, fetch [public commit b52e7e27](https://github.com/CellScript-Labs/CellScript/commit/b52e7e27804424cbd42f3ed31f51051c5a4ad73a)
 by its full hash. The detached checkout is independent of the current
 branch tip. The replay script fetches the pinned Rust SDK. To reuse
 a local SDK checkout containing the exact revision, pass its path as
@@ -58,4 +64,4 @@ The runner first verifies the ordinary public suite. It extracts both
 research revisions with Git archive into `target/admission-deps`, compares
 any existing extraction, compiles the SDK generator and checks the frozen
 evidence. Inspect full input bundles and generated manifests under
-`target/admission-review`. The research compiler is outside public CI.
+`target/admission-review`. The signed-admission job runs this compiler in CI.
