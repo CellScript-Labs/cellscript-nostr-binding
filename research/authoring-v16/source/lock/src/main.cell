@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: MIT
+module nostr::authorization;
+
+pub lock authorize() {
+    let owner = source::group_input(0);
+    // Molecule Script prefix, one difficulty byte, then 20 bytes of key hash.
+    require ckb::cell_lock_size(owner) == 74;
+    if ckb::cell_lock_u8(owner, 53) != 0 {
+        for i in 0..20 {
+            require ckb::cell_lock_u8(owner, 54 + i) == 0;
+        }
+    }
+    // The Lock witness commits to this transaction and its group via a Nostr event.
+    // Preserve the signer's exact event length and all sibling fields.
+    require witness::size(owner) >= 16;
+    let verifier = Hash::from_bytes(b"\x2e\xff\xea\x19\xff\x30\x24\xb5\xb0\xfb\x4c\x0c\x59\xc3\x79\xe7\x61\x01\x10\xe7\xe3\xfe\x7a\xe0\x03\x24\x7b\x11\x15\xe5\x97\x95");
+    let count = ckb::cell_count(source::cell_dep(0));
+    let mut found = count;
+    for i in 0..count {
+        if ckb::cell_data_hash_field(source::cell_dep(i)) == verifier {
+            found = i;
+            break;
+        }
+    }
+    require found < count;
+    ckb::trusted_exec_cell_dep_u8_args(found, Hash::from_bytes(b"\x2e\xff\xea\x19\xff\x30\x24\xb5\xb0\xfb\x4c\x0c\x59\xc3\x79\xe7\x61\x01\x10\xe7\xe3\xfe\x7a\xe0\x03\x24\x7b\x11\x15\xe5\x97\x95"), 0, 0, 0, 0, 0);
+    require false;
+    true
+}
