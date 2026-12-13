@@ -106,3 +106,11 @@ Small front-end ELF sizes cannot establish zero abstraction cost.
 ## 0.40 signed replay · b52e7e278 · Verified scope
 
 Run the [signed study](research/admission/) with the pinned compiler and SDK. Both programs retain their deployed identities. Nine signed transactions reproduce exactly in each mode. Three upstream-only transactions still reject the empty artifact list. The regenerated ledger differs only in its compiler revision. This result covers completed transactions. It leaves automatic signing and untested compositions open.
+
+## Frozen source and SDK replay at 48f9aa41b
+
+The [dual-mode replay](research/dual-sdk/) fixes each package to
+the same source closure as the signed artifact. A lock for the earlier
+source failed with E2610. Regenerating the dependency-free locks once
+and verifying the resulting ELF and metadata in both modes allows
+reproduction without changing the earlier evidence.

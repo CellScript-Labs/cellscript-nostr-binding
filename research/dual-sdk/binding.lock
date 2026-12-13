@@ -1,0 +1,20 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "nostr-binding"
+version = "0.1.0"
+source_hash = "427a9c9c3e02d7ef7ccc2e20f8437d9d0e3900b74f6a67b7ca1ff5a4a1a7e117"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:c5c807308c4b59df2b9205affd3142f5138466408108e7907317ef7b3418a901"
+
+[dependencies]
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"
