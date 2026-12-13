@@ -1,0 +1,4 @@
+a901b635638aa549b8dfa7027832976f0850825d04934a96996a31413fc033b8  target/reference/nostr-lock
+31cc0f81a07a0c58ae9c13314ff302068b422ec68f78cc11be46b66fd36b9525  target/reference/nostr-binding
+8c26c882737f9db6e93eb894bc8fcbd59c33f929ab092c5e29f39c7297c62590  target/artifacts/binding.elf
+4505b37f0f4ec91a602d6b77c24643dd8e51b4dbbc84a9fe68a1cf74b38da94e  target/artifacts/lock.elf
