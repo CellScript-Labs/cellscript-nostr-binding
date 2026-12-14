@@ -1,5 +1,7 @@
 # Nostr Binding in CellScript
 
+[Signed replay on 0.40](research/checked-v17/) covers 2 entries and 36 proof records in each admission mode. Both modes passed 13 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+
 An independent Grand Translation research project based on
 [nervosnetwork/nostr-binding at eef134e](https://github.com/nervosnetwork/nostr-binding/tree/eef134e0a09dd07ccc367eb4eca84c1a5a73fb8b).
 The upstream history credits RetricSu, xjd, Hanssen0, joii2020, quake and

@@ -1,0 +1,38 @@
+[
+  {
+    "path": "binding",
+    "kind": "action",
+    "name": "verify",
+    "entry": "binding-verify",
+    "scope": "nostr-binding",
+    "bytes": 3240,
+    "elf": "d2e2db720b1748f77601fe738c5d98a6ead430fc06d6d897f9d87cbfe47a7248",
+    "effects": "2648a258331a73faf24a2d38e407490304e2d85a0aeb0eda2363f63b7931efc7",
+    "plans": 17,
+    "proof": "a8f9505e368825fb427b468de1532b4f8248a4d924347ffe482582eeb99b7cea",
+    "selectors": "e1276c7fbaad08331dedcdb20d1167fe24cc3018a35efb68308e07015075d6a9",
+    "tests": [
+      10,
+      0,
+      2
+    ]
+  },
+  {
+    "path": "lock",
+    "kind": "lock",
+    "name": "authorize",
+    "entry": "lock-authorize",
+    "scope": "nostr-binding",
+    "bytes": 4176,
+    "elf": "6e403876f2c4be4db7fc75769530866e352ceabf352e26887250f42ebe3789a5",
+    "effects": "c6c0164ec88a977884cfe500432023c25ecb04d6af28dba4dfaff9dba741abe1",
+    "plans": 19,
+    "proof": "09f8065515c0883520b175284b26612d7426c8ccf6423a8735653cd1baaa4a5a",
+    "selectors": "866b83583f53cab6e72b47e0d9780acc74dfd10a71d229bf6cef6723236de8d2",
+    "tests": [
+      3,
+      0,
+      9
+    ]
+  }
+]
