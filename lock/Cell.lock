@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "nostr-lock"
 version = "0.1.0"
-source_hash = "fe0f92770e74dff90a50a6f89302fc525dd438bb24dd07b43a53a32cd40ab64c"
+source_hash = "d01143a3ab6dec20bdcbf02b20d2206d315fd0db7b3e1ec5b953af7012d11dd9"
 compiler_requirement = "=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

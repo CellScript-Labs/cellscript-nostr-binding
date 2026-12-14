@@ -33,12 +33,5 @@ jobs:
           node-version: "22.18.0"
       - run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt,clippy --target riscv64imac-unknown-none-elf
       - name: Reproduce both assurance modes from the signed archives
-        run: |
-          lab=research/admission
-          compiler="$RUNNER_TEMP/compiler.git"
-          sdk="$RUNNER_TEMP/sdk.git"
-          git init --bare "$compiler"
-          git init --bare "$sdk"
-          git -C "$compiler" fetch --no-tags --depth=1 https://github.com/CellScript-Labs/CellScript.git "$(cat "$lab/compiler.rev")"
-          git -C "$sdk" fetch --no-tags --depth=1 https://github.com/nervosnetwork/ckb-sdk-rust.git "$(cat "$lab/sdk.rev")"
-          "./$lab/replay.sh" "$compiler" "$sdk"
+        run: ./research/admission/replay.sh
+      - run: ./research/type-id-exec/replay.sh

@@ -42,7 +42,8 @@ Each complete Type Script group has at most one input and one output.
   group and must meet its own creation rules.
 
 EXEC runs after a search by immutable CKB data hash, with a second hash
-check in the trusted adapter. Successful EXEC replaces the running VM.
+check in the trusted adapter. The zero-argument call passes no argv values.
+Successful EXEC replaces the running VM.
 Missing dependencies, hash mismatches and unexpected returns reject.
 The deployment recipes identify code by Type ID. These experiments use
 immutable Data2 lookup and the archived bytes. Spending an existing Cell
@@ -122,7 +123,7 @@ includes both codebases, dependency management and the signing harness.
 
 The public build compares the ELF, metadata, lowering record and source
 map with the independent checker. Strict ProofPlan reports zero issues
-for 17 Lock and 15 Type records. Each includes one trusted external
+for 19 Lock and 17 Type records. Each includes one trusted external
 obligation with `compiler_proves_internal_semantics=false`. EffectFacts
 describe direct context reads and EXEC, with no inferred lifecycle
 operations. External event processing stays outside that model. The

@@ -8,9 +8,9 @@ the final half of the Type arguments. Valid mint still invokes the complete
 original verifier, including its own origin check. Transfer and destruction
 stay independent.
 
-The [public](../../compiler.rev) and [admission](../admission/compiler.rev)
-pins both refuse this package with [V2420](../../CELLSCRIPT_FEEDBACK.md).
-The [experimental compiler at 61524266](compiler.rev) checks all four independent artifact layers,
+The [current compiler](compiler.rev) matches the [default pin](../../compiler.rev).
+It accepts the packed origin and zero-argument EXEC together and checks
+all four independent artifact layers,
 including typed semantics and source identity. Its production build emits
 29 ProofPlan records, of which one is trusted external. The [ELF digest](artifact.sha256)
 is mandatory. The compiled program is 15,496 bytes against 3,360 for the
@@ -36,29 +36,8 @@ cost of successful operations in this sample.
 
 ## Reproduce
 
-From the repository root, fetch [public commit 61524266](https://github.com/CellScript-Labs/CellScript/commit/615242669ab22d2dd76ed0654eb7f35fdc7acefd)
-by its full hash. The preparation script places the [pinned Rust
-SDK](../admission/sdk.rev) beside the detached compiler checkout.
-The baseline scripts remain independent of this experiment.
-
-```sh
-./scripts/prepare.sh --sdk
-pin=$(cat research/type-id-exec/compiler.rev)
-compiler="$PWD/.deps/CellScript-$pin"
-git init --quiet "$compiler"
-git -C "$compiler" fetch --depth=1 --no-tags https://github.com/CellScript-Labs/CellScript.git "$pin"
-git -C "$compiler" checkout --quiet --detach "$pin"
-test "$(git -C "$compiler" rev-parse HEAD)" = "$pin"
-(
-  cd "$compiler"
-  unset CARGO_TARGET_DIR
-  CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked -p cellscript --bin cellc
-)
-./research/type-id-exec/replay.sh "$compiler/target/debug/cellc"
-```
-
-The script verifies the archived refusal, checks the production artifact
-and original source files, enforces the ELF digest and runs the differential
-suite against the immutable snapshot. Generated files live under
-`research/type-id-exec/build/` and `target/`. No experimental ELF enters
-the public suite or the node archive.
+Run `./research/type-id-exec/replay.sh` at the repository root. The runner
+compares the compiler pins, checks the production ELF with independent
+source verification and verifies [the digest](artifact.sha256) before
+running the paired VM cases. The [measurements](results.json) are
+separate from the signed deployment and admission suite.

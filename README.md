@@ -27,7 +27,8 @@ implies no upstream endorsement or affiliation.
 - [Lock](lock/src/main.cell) checks the argument layout, proof-of-work key
   constraint, witness presence and verifier identity. [Binding](binding/src/main.cell)
   enforces exact arguments and group cardinality, and delegates event
-  validation on creation.
+  validation on creation. Both programs use `ckb::trusted_exec_cell_dep_no_args`.
+  The upstream verifier reads the transaction directly.
 - [36 original tests](docs/upstream.txt) pass on the two archived binaries.
   [35 paired CKB-VM cases](docs/VERIFICATION.md) agree on acceptance, including
   26 rejections. Two Lock rejection codes differ. Eight extra mixed runs and
@@ -60,10 +61,10 @@ checks artifacts, runs the upstream tests and reproduces the VM snapshot.
 The second includes the first and verifies the signed archive offline after
 dependency setup. The last starts a fresh local node at [this revision](node/ckb.rev).
 It can build CKB if the path is omitted and Rust 1.95.0 is installed.
-The [admission replay](research/admission/README.md#reproduce) and
-[origin precheck](research/type-id-exec/README.md#reproduce) each include
-a checkout example using the full public compiler commit hash. The
-baseline replay requires neither research checkout.
+Run `./research/admission/replay.sh` with Node.js 22.18.0 for the
+[SDK checks](research/admission/README.md#reproduce). Run
+`./research/type-id-exec/replay.sh` for the separate [origin precheck](research/type-id-exec/README.md#reproduce).
+Both use the same compiler pin as the main programs.
 
 Use these programs only in reviewed research environments. The trials use
 Data2 Script identities. Existing Cells and clients still need their original

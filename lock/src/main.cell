@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 module nostr::authorization;
 
-public lock authorize() {
+pub lock authorize() {
     let owner = source::group_input(0);
     // Molecule Script prefix, one difficulty byte, then 20 bytes of key hash.
     require ckb::cell_lock_size(owner) == 74;
@@ -23,7 +23,7 @@ public lock authorize() {
         }
     }
     require found < count;
-    ckb::trusted_exec_cell_dep_u8_args(found, Hash::from_bytes(b"\x2e\xff\xea\x19\xff\x30\x24\xb5\xb0\xfb\x4c\x0c\x59\xc3\x79\xe7\x61\x01\x10\xe7\xe3\xfe\x7a\xe0\x03\x24\x7b\x11\x15\xe5\x97\x95"), 0, 0, 0, 0, 0);
+    ckb::trusted_exec_cell_dep_no_args(found, Hash::from_bytes(b"\x2e\xff\xea\x19\xff\x30\x24\xb5\xb0\xfb\x4c\x0c\x59\xc3\x79\xe7\x61\x01\x10\xe7\xe3\xfe\x7a\xe0\x03\x24\x7b\x11\x15\xe5\x97\x95"));
     require false;
     true
 }

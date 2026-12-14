@@ -22,7 +22,7 @@
         "typed_semantics": "verified",
         "version": "0.33.0-alpha.2"
       },
-      "compiler": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+      "compiler": "f3cf04f7e849bc0b228dd29567d4d66640fbb1a8",
       "covered_runtime_features": [
         "ckb-consensus-data-hash-field",
         "ckb-declarative-since",
@@ -35,9 +35,11 @@
         "cell-type-script-size:SourceView#0",
         "source-group-output:GroupOutput#0",
         "source-cell-dep:CellDep#0",
-        "cell-data-hash-field:SourceView#0",
-        "cell-data-hash-require:SourceView#0",
-        "exec-process-replacement:CellDep#0",
+        "source-cell-dep:CellDep#$for_index",
+        "cell-data-hash-field:SourceView#$for_index",
+        "source-cell-dep:CellDep#$found",
+        "cell-data-hash-require:SourceView#$found",
+        "exec-process-replacement:CellDep#$found",
         "exec-target-and-replaced-continuation"
       ],
       "effects": {
@@ -88,10 +90,10 @@
       "elf_sha256": "8c26c882737f9db6e93eb894bc8fcbd59c33f929ab092c5e29f39c7297c62590",
       "entry": "verify",
       "external_obligations": 1,
-      "proof_plan_sha256": "87c904435c6737173cf2b9952580b92a56de69bf6941c24e967cf475266895a2",
-      "proof_records": 15,
+      "proof_plan_sha256": "0f8352eddb830cf22b43edd6d681f5331c5127dcba1583ffb85edf26e80fc274",
+      "proof_records": 17,
       "semantic_equivalence_claimed": false,
-      "source_sha256": "2996a9ea2a351f7c4a55cd8f2d17132bb249d2186841e9129e77304921c0fd90",
+      "source_sha256": "8c79c36e0a255de350e74f1b42631a0963085dd237562b72ff9fac6a3cb67053",
       "strict_issues": 0,
       "trusted": [
         {
@@ -140,7 +142,7 @@
         "typed_semantics": "verified",
         "version": "0.33.0-alpha.2"
       },
-      "compiler": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+      "compiler": "f3cf04f7e849bc0b228dd29567d4d66640fbb1a8",
       "covered_runtime_features": [
         "ckb-consensus-data-hash-field",
         "ckb-declarative-since",
@@ -155,9 +157,11 @@
         "witness-size:Witness#0",
         "source-cell-dep:CellDep#0",
         "cell-source-count:SourceView#0",
-        "cell-data-hash-field:SourceView#0",
-        "cell-data-hash-require:SourceView#0",
-        "exec-process-replacement:CellDep#0",
+        "source-cell-dep:CellDep#$for_index",
+        "cell-data-hash-field:SourceView#$for_index",
+        "source-cell-dep:CellDep#$found",
+        "cell-data-hash-require:SourceView#$found",
+        "exec-process-replacement:CellDep#$found",
         "exec-target-and-replaced-continuation"
       ],
       "effects": {
@@ -196,10 +200,10 @@
       "elf_sha256": "4505b37f0f4ec91a602d6b77c24643dd8e51b4dbbc84a9fe68a1cf74b38da94e",
       "entry": "authorize",
       "external_obligations": 1,
-      "proof_plan_sha256": "b2c6040123c2a69432b671bf961ceed4af506e5959883a4c237fe204cd300fc6",
-      "proof_records": 17,
+      "proof_plan_sha256": "bc7388d4372ef7692871ff6178729e60acfe48102203ac2ac58721fb4fd84754",
+      "proof_records": 19,
       "semantic_equivalence_claimed": false,
-      "source_sha256": "9f7ed4714ccccfffa8b8e59f275d7f85c941194de2fe4db33cd686190ccf77c5",
+      "source_sha256": "9a587ccbb98445ce9bce0eadf06857142a50f90f56c7881b566107d19d7e1082",
       "strict_issues": 0,
       "trusted": [
         {
