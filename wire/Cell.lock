@@ -1,0 +1,16 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "nostr_wire"
+version = "0.1.0"
+source_hash = "d580018e7b95a7b120fa8ec36d39fb69461e919a6073a2d3027afc228146ed61"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:3994ad018d74a501c386226b18ca1f9288f506ac211f2591dbab6f27bbd9beaf"
+
+[dependencies]

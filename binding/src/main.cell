@@ -1,20 +1,66 @@
 // SPDX-License-Identifier: MIT
 module nostr::binding;
 
-const ARGS: u64 = 53;
+error BindingError {
+    NoWitness = 1,
+    Encoding = 4,
+    WitnessNotExisting = 51,
+    WrongArgsLength = 52,
+    TooManyTypeIdCell = 59,
+    TypeIdNotMatch = 60,
+}
+
+use nostr_wire::{script_prefix, valid_witness, has_binding};
+
+struct BindingArgs has fixed, serializable {
+    event_id: Hash,
+    origin_id: Hash,
+}
+
+struct Origin has copy, drop, store, fixed, serializable, non_linear {
+    since_value: u64,
+    previous_tx: Hash,
+    previous_index: u32,
+    output_index: u64,
+}
+
+fn valid_origin(index: u64) -> bool {
+    let input = source::input(0);
+    let origin = new Origin {
+        since_value: ckb::input_since_at(input),
+        previous_tx: ckb::input_out_point_tx_hash(input),
+        previous_index: ckb::input_out_point_index(input),
+        output_index: index,
+    };
+    let id = ckb::hash_data_packed(origin).0;
+    for i in 0..32 {
+        if ckb::cell_type_u8(source::group_output(0), script_prefix() + encoded_size::<Hash>() + i) != id[i] as u64 { return false; }
+    }
+    return true;
+}
 
 pub action verify() -> u64 {
     let inputs = ckb::cell_count(source::group_input(0));
     if inputs > 0 {
-        if ckb::cell_type_size(source::group_input(0)) != ARGS + 64 { return 52; }
+        require ckb::cell_type_size(source::group_input(0)) == script_prefix() + encoded_size::<BindingArgs>() else BindingError::WrongArgsLength;
     } else {
-        if ckb::cell_type_size(source::group_output(0)) != ARGS + 64 { return 52; }
+        require ckb::cell_type_size(source::group_output(0)) == script_prefix() + encoded_size::<BindingArgs>() else BindingError::WrongArgsLength;
     }
     let outputs = ckb::cell_count(source::group_output(0));
-    if inputs > 1 || outputs > 1 { return 59; }
+    require inputs <= 1 && outputs <= 1 else BindingError::TooManyTypeIdCell;
     // Transfer and destruction have no event or verifier dependency.
     if inputs == 1 { return 0; }
     require outputs == 1;
+    let current = ckb::current_script_hash();
+    let mut index: u64 = 0;
+    while !ckb::cell_has_type(source::output(index)) || ckb::cell_type_hash(source::output(index)) != current {
+        index += 1;
+    }
+    require valid_origin(index) else BindingError::TypeIdNotMatch;
+    require index < witness::count() else BindingError::NoWitness;
+    let slot = source::input_view(index);
+    require valid_witness(slot) else BindingError::Encoding;
+    require has_binding(slot) else BindingError::WitnessNotExisting;
 
     // Mint needs the signed event in WitnessArgs.output_type at the group output.
     // The immutable original verifier also checks its ID, origin tag and signature.

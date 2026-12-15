@@ -35,10 +35,10 @@ step pays one CKB and commits through normal transaction submission.
 
 | Lock | Type | Mint cycles | Transfer cycles | Burn cycles |
 | --- | --- | ---: | ---: | ---: |
-| Original | Original | 8,267,249 | 4,228,236 | 4,230,381 |
-| CellScript | CellScript | 8,443,037 | 4,259,439 | 4,259,050 |
-| CellScript | Original | 8,354,176 | 4,316,207 | 4,316,184 |
-| Original | CellScript | 8,355,431 | 4,173,690 | 4,173,591 |
+| Original | Original | 8,268,398 | 4,230,483 | 4,230,564 |
+| CellScript | CellScript | 8,464,223 | 4,265,449 | 4,264,750 |
+| CellScript | Original | 8,356,514 | 4,318,187 | 4,318,575 |
+| Original | CellScript | 8,374,166 | 4,177,066 | 4,176,111 |
 
 These are whole-transaction costs for this archive. Each successful
 CellScript Lock still invokes its legacy program. Each CellScript mint

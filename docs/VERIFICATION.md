@@ -20,21 +20,20 @@ BIP340 signature. Positive difficulty requires 20 zero bytes. The original
 proof-of-work branch checks the nonce tag, target and event ID leading
 zeros and omits key-signature verification. Both branches bind a Nostr
 event ID, kind 23334, exact content and transaction digest. The new
-[Lock](../lock/src/main.cell) checks argument length, the zero-key rule,
-the first witness size and the data hash of the dependency. It delegates
-the **entire original Lock** for the remaining checks.
+[Lock](../lock/src/main.cell) checks argument length, the full WitnessArgs layout,
+the presence of the seal and the data hash of the dependency. It delegates
+the **entire original Lock** for the remaining checks. Nonce validation precedes the zero-key rule in that verifier.
 
 The [Type](../binding/src/main.cell) requires exactly 64 bytes of arguments.
 The first half is the event ID and the second half is the origin hash.
 Each complete Type Script group has at most one input and one output.
 
 - With no group input, the first group output's `WitnessArgs.output_type`
-  supplies the event. The **entire original Type** rechecks the group and
+  supplies the event. CellScript checks the origin before the witness table and requires a present output field. The **entire original Type** rechecks the group and
   compares the origin to the CKB BLAKE2b digest of the first packed
   CellInput followed by the absolute output index as eight little-endian
   bytes. It also checks the event ID, `ckb_global_unique_id` tag and
-  BIP340 signature. The [experimental variant](../research/type-id-exec/README.md)
-  adds an independent on-chain origin test.
+  BIP340 signature. The [origin study](../research/type-id-exec/README.md) preceded this default.
 - With one group input, the Type permits one successor or no successor.
   The new Type completes this path independently without an event or
   verifier CellDep. The spending Lock still applies. Ownership, payload
@@ -59,71 +58,43 @@ after resolving Script and dependency identities. Key material in these
 fixtures is public test data. Type-only tests use a fixture Lock. The
 [disposable node](SIGNED.md) exercises actual signing instead.
 
-[All 35 pairs](results.json) agree on 9 accepts and 26 rejects. They cover
-key and work authorization, exact lengths, malformed signatures, stale
-messages, nonzero Since, output offset one, duplicate inputs and outputs,
-transfer, destruction and a shared witness. `Key/Short` exits 15 versus 5
-and `Work/NonemptyKey` exits 22 versus 5. Four shared-witness cases also
-run in both mixed combinations. Two independent missing-verifier cases
-reject. The base comparison excludes those ten extra executions.
-
-All groups are measured separately, including the second group in a
-rejected transaction even if normal verification would stop at the first.
-The paired sample contains 39 groups per side. The original side runs 39
-original programs directly. The CellScript side runs **29 full original
-programs** via EXEC. Ten groups end in CellScript. Of the ten groups in
-accepted CellScript transactions, eight require EXEC and two finish
-independently. The suite asserts generation number and ELF digest for each
-VM. These counts measure dependence in this sample only.
+[All 44 pairs](results.json) agree on 9 accepts, 35 rejects and every
+numeric group exit. Short Lock arguments return 15 and a nonempty work
+key returns 22. When both the nonce target and key are wrong, 23 comes
+first. Wrong origin precedes a malformed witness at 60. Missing slots,
+absent fields, empty payloads and malformed siblings have distinct results.
+Four shared cases also run in both mixed combinations. Two controls omit
+the respective verifier. These ten extra executions are excluded below.
 
 ## Runtime and deployment costs
 
-One row per successful fixture group. Each cycles measurement from the
-authoritative group verifier must match the independent stepped execution,
-including the exit code. Stack is observed stack-pointer depth in bytes.
-Guest memory is the number of touched guest pages converted to bytes.
-The table reports the maximum per generation for each side. EXEC replaces
-the process, so the two generations are never summed. These memory
-observations exclude host memory and give no static worst-case bound.
+Each sum / peak is over transactions. We execute both groups separately
+even on rejects, so paired group cycles may include work after the first
+rejection. Stack and touched pages take the highest individual VM generation.
+Each side signs its own transaction. Signature and transaction hashes
+change when the script identity or dependency list changes.
 
-| Group | Original cycles | New cycles | Stack, old → new | Guest bytes, old → new |
-| --- | ---: | ---: | ---: | ---: |
-| Key | 4,169,815 | 4,253,223 | 14,688 → 14,688 | 1,667,072 → 1,667,072 |
-| Work | 274,817 | 359,911 | 3,488 → 3,488 | 1,654,784 → 1,654,784 |
-| Mint | 4,082,439 | 4,166,235 | 14,960 → 14,960 | 1,662,976 → 1,662,976 |
-| Transfer | 60,658 | 4,197 | 2,736 → 1,552 | 1,650,688 → 12,288 |
-| Burn | 60,658 | 3,658 | 2,736 → 1,552 | 1,650,688 → 12,288 |
+| Arm | Outcome | Pairs | Group cycles | Tx B | Packed witness B | Payload B | Instructions | ECALL | Stack B | Touched B |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| rust | Accept | 9 | 29,438,417 / 8,267,529 | 11,538 / 4,949 | 8,592 / 4,709 | 8,460 / 4,689 | 14,446,399 / 4,069,537 | 141 / 31 | 14,960 | 1,667,072 |
+| cellscript | Accept | 9 | 30,081,249 / 8,462,042 | 11,834 / 4,986 | 8,592 / 4,709 | 8,460 / 4,689 | 14,473,355 / 4,080,287 | 278 / 71 | 14,960 | 1,667,072 |
+| rust | Reject | 35 | 33,151,244 / 8,266,050 | 30,689 / 4,949 | 18,970 / 4,709 | 18,542 / 4,689 | 15,649,229 / 4,069,536 | 387 / 29 | 14,960 | 1,667,072 |
+| cellscript | Reject | 35 | 34,327,015 / 8,459,356 | 31,947 / 4,986 | 18,970 / 4,709 | 18,542 / 4,689 | 15,666,587 / 4,079,361 | 791 / 69 | 14,960 | 1,667,072 |
+| rust | All | 44 | 62,589,661 / 8,267,529 | 42,227 / 4,949 | 27,562 / 4,709 | 27,002 / 4,689 | 30,095,628 / 4,069,537 | 528 / 31 | 14,960 | 1,667,072 |
+| cellscript | All | 44 | 64,408,264 / 8,462,042 | 43,781 / 4,986 | 27,562 / 4,709 | 27,002 / 4,689 | 30,139,942 / 4,080,287 | 1,069 / 71 | 14,960 | 1,667,072 |
 
-The combined valid transaction takes 8,267,529 cycles with both original
-programs and 8,437,836 with both CellScript programs. The mixed variants
-take 8,352,012 with a new Lock and 8,352,059 with a new Type. Different
-transaction hashes and signatures make the measured differences specific
-to the fixture. Transfer and burn reduce Type cycles by 93.1% and 94.0%.
-
-| Program | Original ELF | New ELF | Archived occupied CKB | Local new occupied CKB |
-| --- | ---: | ---: | ---: | ---: |
-| Lock | 202,504 | 4,536 | 202,630 | 4,577 |
-| Type | 200,688 | 3,360 | 200,814 | 3,401 |
-
-The archive's overhead is 126 bytes. The local code outputs use an empty
-data-hash Lock argument and no Type, with 8 capacity bytes and 33 Lock
-bytes. They fund ELF length plus 100 CKB each, leaving 59 CKB spare.
-A fresh deployment of all four programs requires 411,252 occupied CKB
-under that local layout. Retaining the original verifiers costs 403,274
-of those CKB if they cannot be reused. Only the two new programs total
-7,896 ELF bytes. Runtime and deployment overhead remain for signed paths.
-
-The two new source files contain 29 and 34 physical lines. The two upstream
-script directories contain 305 and 194 lines of Rust, excluding shared
-Nostr utilities. EXEC retains that upstream implementation and its parser.
-The smaller local source count reflects the delegated work. Review scope
-includes both codebases, dependency management and the signing harness.
+The two upstream ELFs occupy 202,504 and 200,688 bytes. The additional
+Lock and Type occupy 5,312 and 16,184 bytes. Deployment requires all
+four programs when mint and authorization are enabled. Of 48 translated
+groups, 18 finish locally and 30 execute the pinned verifier. This
+includes 8 external calls across the 10 groups in successful transactions.
+The [signed archive](SIGNED.md) records full transaction costs separately.
 
 ## Compiler assertions
 
 The public build compares the ELF, metadata, lowering record and source
 map with the independent checker. Strict ProofPlan reports zero issues
-for 19 Lock and 17 Type records. Each includes one trusted external
+for 30 Lock and 43 Type records. Each includes one trusted external
 obligation with `compiler_proves_internal_semantics=false`. EffectFacts
 describe direct context reads and EXEC, with no inferred lifecycle
 operations. External event processing stays outside that model. The

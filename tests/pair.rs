@@ -56,6 +56,13 @@ enum Change {
     StaleSecond,
     WrongNonce,
     NonemptyKey,
+    WrongNonceAndKey,
+    NoSlot,
+    BadTable,
+    BadSibling,
+    EmptyEvent,
+    EmptyMint,
+    OriginBeforeTable,
     WrongId,
     BadTag,
     BadMintSignature,
@@ -74,7 +81,7 @@ fn event(key: &SecretKey, digest: &[u8], work: bool, c: Change) -> Value {
     let tag = json!(["ckb_sighash_all", hex::encode(digest)]);
     if work {
         for i in 0..4096 {
-            let target = if c == WrongNonce { "4" } else { "3" };
+            let target = if matches!(c, WrongNonce | WrongNonceAndKey) { "4" } else { "3" };
             let value =
                 events::event(key, events::KIND, json!([tag, ["nonce", format!("{i:04}"), target]]), events::CONTENT);
             if value["id"].as_str().unwrap().as_bytes()[0] <= b'1' {
@@ -104,10 +111,6 @@ fn witness(seal: Option<Vec<u8>>, binding: Option<Vec<u8>>) -> Vec<u8> {
         .to_vec()
 }
 
-fn origin_check() -> bool {
-    std::env::var("NOSTR_ORIGIN_RESEARCH").as_deref() == Ok("1")
-}
-
 struct Program {
     legacy: Bytes,
     native: Bytes,
@@ -116,13 +119,7 @@ impl Program {
     fn load(name: &str) -> Self {
         Self {
             legacy: fs::read(format!("target/reference/nostr-{name}")).unwrap().into(),
-            native: if name == "binding" && origin_check() {
-                fs::read("research/type-id-exec/build/main.elf")
-            } else {
-                fs::read(format!("target/artifacts/{name}.elf"))
-            }
-            .unwrap()
-            .into(),
+            native: fs::read(format!("target/artifacts/{name}.elf")).unwrap().into(),
         }
     }
     fn deploy(
@@ -166,7 +163,8 @@ fn group(ctx: &Context, tx: &TransactionView, script: &packed::Script, kind: Scr
                 .map(|vm| {
                     assert_eq!(vm.vm_version, 2);
                     json!({"sha256":vm.program_sha256,"generation":vm.generation,"stack_bytes":vm.observed_stack_bytes,
-                "touched_bytes":vm.touched_guest_page_bytes})
+                "touched_bytes":vm.touched_guest_page_bytes,
+                "instructions":vm.instructions.values().sum::<u64>(),"ecalls":vm.syscalls.values().sum::<u64>()})
                 })
                 .collect::<Vec<_>>()
         );
@@ -189,7 +187,7 @@ fn run(path: Path, c: Change, lock_native: bool, type_native: bool, accept: bool
     if path == Work {
         la[0] = 3;
     }
-    if path != Work || c == NonemptyKey {
+    if path != Work || matches!(c, NonemptyKey | WrongNonceAndKey) {
         la[1..].copy_from_slice(&blake(&events::public(&key))[..20]);
     }
     if c == KeyHash {
@@ -220,7 +218,7 @@ fn run(path: Path, c: Change, lock_native: bool, type_native: bool, accept: bool
     } else if c == InvalidMintFormat {
         signed_event["sig"] = json!("00".repeat(64));
     }
-    if c == WrongOrigin {
+    if matches!(c, WrongOrigin | OriginBeforeTable) {
         origin[31] ^= 1;
     }
     let mut args = hex::decode(signed_event["id"].as_str().unwrap()).unwrap();
@@ -277,11 +275,25 @@ fn run(path: Path, c: Change, lock_native: bool, type_native: bool, accept: bool
             witnesses[1][0] ^= 1;
         }
     }
+    match c {
+        NoSlot => witnesses.clear(),
+        BadTable | OriginBeforeTable => witnesses[0][4] = 15,
+        BadSibling => witnesses[0] = witness(Option::None, Some(vec![0; 1])),
+        EmptyEvent => witnesses[0] = witness(Some(vec![]), Option::None),
+        EmptyMint => witnesses[0] = witness(Option::None, Some(vec![])),
+        _ => (),
+    }
+    if c == BadSibling {
+        // Invalid output_type length takes precedence over the absent seal.
+        witnesses[0][16] = 2;
+    }
     let tx = raw.as_advanced_builder().set_witnesses(witnesses.into_iter().map(|w| Bytes::from(w).pack()).collect()).build();
     let result = ctx.verify_tx(&tx, LIMIT);
     assert_eq!(result.is_ok(), accept, "{path:?}/{c:?} {lock_native}/{type_native} {result:?}");
     let mut row = json!({"tx_sha256":sha(tx.data().as_slice()),"tx_bytes":tx.data().as_slice().len(),"cycles":result.ok(),
-        "witness_sha256":sha(tx.data().witnesses().as_slice()),"accepted":accept});
+        "witness_sha256":sha(tx.data().witnesses().as_slice()),
+        "witness_vector_bytes":tx.data().witnesses().as_slice().len(),
+        "witness_payload_bytes":tx.data().witnesses().into_iter().map(|w| w.raw_data().len()).sum::<usize>(),"accepted":accept});
     if has_lock {
         row["lock"] = group(&ctx, &tx, &lock, ScriptGroupType::Lock);
     }
@@ -297,9 +309,12 @@ fn run(path: Path, c: Change, lock_native: bool, type_native: bool, accept: bool
         let delegated = native
             && c != MissingVerifier
             && if name == "lock" {
-                !matches!(c, Short | NonemptyKey)
+                !matches!(c, Short | NoSlot | BadTable | BadSibling | MissingSeal)
             } else {
-                mint && !matches!(c, ShortBinding | DuplicateOut) && !(origin_check() && c == WrongOrigin)
+                mint && !matches!(
+                    c,
+                    ShortBinding | DuplicateOut | WrongOrigin | MissingMint | NoSlot | BadTable | OriginBeforeTable
+                )
             };
         assert_eq!(generations.len(), 1 + usize::from(delegated));
         for (i, vm) in generations.iter().enumerate() {
@@ -350,6 +365,15 @@ fn pairs() {
         (Both, BadSignature, false),
         (Both, BadMintSignature, false),
         (Both, CorruptSibling, false),
+        (Key, NoSlot, false),
+        (Key, BadTable, false),
+        (Key, BadSibling, false),
+        (Key, EmptyEvent, false),
+        (Work, WrongNonceAndKey, false),
+        (Mint, NoSlot, false),
+        (Mint, BadTable, false),
+        (Mint, EmptyMint, false),
+        (Mint, OriginBeforeTable, false),
     ] {
         eprintln!("{path:?} {c:?}");
         let rust = run(path, c, false, false, accept);
@@ -359,16 +383,25 @@ fn pairs() {
             row["native_lock"] = run(path, c, true, false, accept);
             row["native_type"] = run(path, c, false, true, accept);
         }
+        for role in ["lock", "binding"] {
+            for arm in ["cellscript", "native_type", "native_lock"] {
+                if row.get(arm).is_some() {
+                    assert_eq!(row["rust"][role]["exit"], row[arm][role]["exit"], "{path:?}/{c:?} {role} {arm}");
+                }
+            }
+        }
+        if c == WrongNonceAndKey {
+            assert_eq!(row["rust"]["lock"]["exit"], 23);
+        }
+        if c == OriginBeforeTable {
+            assert_eq!(row["rust"]["binding"]["exit"], 60);
+        }
         rows.push(row);
     }
     let controls = json!({"missing_lock":run(Key,MissingVerifier,true,false,false),
         "missing_mint":run(Mint,MissingVerifier,false,true,false)});
     let text = serde_json::to_string_pretty(&json!({"pairs":rows,"controls":controls})).unwrap() + "\n";
-    let (out, snapshot) = if origin_check() {
-        ("target/results-origin.json", "research/type-id-exec/results.json")
-    } else {
-        ("target/results.json", "docs/results.json")
-    };
+    let (out, snapshot) = ("target/results.json", "docs/results.json");
     fs::write(out, &text).unwrap();
     assert_eq!(sha(text.as_bytes()), sha(&fs::read(snapshot).unwrap()));
 }

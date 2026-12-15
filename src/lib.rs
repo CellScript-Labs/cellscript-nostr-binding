@@ -51,7 +51,17 @@ pub fn compile(name: &str) -> Value {
     assert!(!plan.is_empty());
     for item in plan {
         assert!(item.on_chain_checked);
-        assert!(matches!(item.status.as_str(), "ckb-runtime" | "trusted-external"));
+        if item.category == "failure-abi" {
+            let prefix = if name == "binding" {
+                "nostr::binding::BindingError::"
+            } else {
+                "nostr::authorization::AuthorizationError::"
+            };
+            assert_eq!(item.status, "checked");
+            assert!(item.feature.starts_with(prefix));
+        } else {
+            assert!(matches!(item.status.as_str(), "ckb-runtime" | "trusted-external"));
+        }
         assert_eq!(item.codegen_coverage_status, "covered");
     }
     let external = plan.iter().filter(|p| p.status == "trusted-external").count();

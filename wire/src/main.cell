@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MIT
+module nostr_wire;
+
+struct ScriptPrefix has fixed, serializable {
+    total: u32,
+    code_offset: u32,
+    kind_offset: u32,
+    args_offset: u32,
+    code_hash: Hash,
+    hash_type: u8,
+    args_bytes: u32,
+}
+
+struct WitnessHeader has fixed, serializable {
+    total: u32,
+    lock_start: u32,
+    input_start: u32,
+    output_start: u32,
+}
+
+pub fn script_prefix() -> u64 {
+    return encoded_size::<ScriptPrefix>();
+}
+
+fn valid_bytes(slot: SourceView, start: u64, end: u64) -> bool {
+    if start == end { return true; }
+    return end >= start + 4 && witness::u32_le(slot, start) == end - start - 4;
+}
+
+// Validate all three BytesOpt fields before distinguishing absent and empty.
+// The signature verifier consumes the exact original bytes, including siblings.
+pub fn valid_witness(slot: SourceView) -> bool {
+    let n = witness::size(slot);
+    let header = encoded_size::<WitnessHeader>();
+    if n < header { return false; }
+    if witness::view_at::<WitnessHeader>(slot, 0).total as u64 != n
+        || witness::view_at::<WitnessHeader>(slot, 0).lock_start as u64 != header { return false; }
+    let a = witness::view_at::<WitnessHeader>(slot, 0).input_start as u64;
+    let b = witness::view_at::<WitnessHeader>(slot, 0).output_start as u64;
+    return header <= a && a <= b && b <= n
+        && valid_bytes(slot, header, a)
+        && valid_bytes(slot, a, b)
+        && valid_bytes(slot, b, n);
+}
+
+pub fn has_seal(slot: SourceView) -> bool {
+    return witness::view_at::<WitnessHeader>(slot, 0).input_start as u64 > encoded_size::<WitnessHeader>();
+}
+
+pub fn has_binding(slot: SourceView) -> bool {
+    return witness::view_at::<WitnessHeader>(slot, 0).output_start as u64 < witness::size(slot);
+}

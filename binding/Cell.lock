@@ -6,15 +6,41 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "nostr-binding"
 version = "0.1.0"
-source_hash = "c851b76a49a6b2b169a56d6199e1365b6048728311145284e72e4eae9706cf9e"
+source_hash = "74029454fcc6c5e5e0b72a9b84949a734e2c855a88282a8abf5c4e58e5e68cf8"
 compiler_requirement = "=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 
 [root]
-manifest_digest = "sha256:c5c807308c4b59df2b9205affd3142f5138466408108e7907317ef7b3418a901"
+manifest_digest = "sha256:8bd48feb7500e5db8fa5f5775f51998ae3c4d0b1b7a963a7f4ecd120dd2c6ef2"
 
-[dependencies]
+[root.dependencies]
+nostr_wire = "nostr_wire@0.1.0|path:../wire|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"
+
+[dependencies."nostr_wire@0.1.0|path:../wire|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"]
+name = "nostr_wire"
+version = "0.1.0"
+source_hash = "d580018e7b95a7b120fa8ec36d39fb69461e919a6073a2d3027afc228146ed61"
+manifest_digest = "sha256:3994ad018d74a501c386226b18ca1f9288f506ac211f2591dbab6f27bbd9beaf"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[dependencies."nostr_wire@0.1.0|path:../wire|compiler=3d302e33332e302d616c7068612e32|env=default|features=default".source.Path]
+path = "../wire"
+
+[dependencies."nostr_wire@0.1.0|path:../wire|compiler=3d302e33332e302d616c7068612e32|env=environment-independent:root=646576:local=-:chain=636b625f696e746567726174696f6e5f74657374:genesis=0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5|features=default"]
+name = "nostr_wire"
+version = "0.1.0"
+source_hash = "d580018e7b95a7b120fa8ec36d39fb69461e919a6073a2d3027afc228146ed61"
+manifest_digest = "sha256:3994ad018d74a501c386226b18ca1f9288f506ac211f2591dbab6f27bbd9beaf"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[dependencies."nostr_wire@0.1.0|path:../wire|compiler=3d302e33332e302d616c7068612e32|env=environment-independent:root=646576:local=-:chain=636b625f696e746567726174696f6e5f74657374:genesis=0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5|features=default".source.Path]
+path = "../wire"
 
 [environments.dev]
 chain_id = "ckb_integration_test"
 genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"
+
+[environments.dev.dependencies]
+nostr_wire = "nostr_wire@0.1.0|path:../wire|compiler=3d302e33332e302d616c7068612e32|env=environment-independent:root=646576:local=-:chain=636b625f696e746567726174696f6e5f74657374:genesis=0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5|features=default"

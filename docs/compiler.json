@@ -22,25 +22,51 @@
         "typed_semantics": "verified",
         "version": "0.33.0-alpha.2"
       },
-      "compiler": "f3cf04f7e849bc0b228dd29567d4d66640fbb1a8",
+      "compiler": "ff66ab053e07440c522b0b68929be8cb2570d69d",
       "covered_runtime_features": [
         "ckb-consensus-data-hash-field",
         "ckb-declarative-since",
         "ckb-exec-process-replacement",
+        "ckb-input-since",
+        "ckb-script-ref-read",
         "ckb-serialized-script-read",
         "ckb-source-cell-fields",
+        "ckb-source-input-out-point",
         "ckb-source-view",
+        "ckb-witness-args",
         "source-group-input:GroupInput#0",
         "cell-source-count:SourceView#0",
         "cell-type-script-size:SourceView#0",
         "source-group-output:GroupOutput#0",
+        "current-script-hash:CurrentScript#n/a",
+        "source-output:Output#$index",
+        "cell-type-presence:SourceView#$index",
+        "source-input:Input#0",
+        "input-since-at:SourceView#0",
+        "input-out-point-tx-hash-read:SourceView#0",
+        "input-out-point-index:SourceView#0",
+        "cell-type-hash-read:SourceView#$index",
+        "cell-type-script-byte:SourceView#0",
+        "witness-count:Witness#n/a",
+        "source-input:Input#$index",
+        "witness-size:Witness#$index",
+        "witness-u32-le-exact:Witness#$index",
         "source-cell-dep:CellDep#0",
         "source-cell-dep:CellDep#$for_index",
         "cell-data-hash-field:SourceView#$for_index",
         "source-cell-dep:CellDep#$found",
         "cell-data-hash-require:SourceView#$found",
         "exec-process-replacement:CellDep#$found",
-        "exec-target-and-replaced-continuation"
+        "exec-target-and-replaced-continuation",
+        "nostr::binding::BindingError::WrongArgsLength",
+        "nostr::binding::BindingError::WrongArgsLength",
+        "nostr::binding::BindingError::TooManyTypeIdCell",
+        "nostr::binding::BindingError::TypeIdNotMatch",
+        "nostr::binding::BindingError::NoWitness",
+        "nostr::binding::BindingError::Encoding",
+        "nostr::binding::BindingError::WitnessNotExisting",
+        "ckb-witness-args",
+        "witness-u32-le-exact:Witness#n/a"
       ],
       "effects": {
         "context_reads": [
@@ -57,6 +83,12 @@
             }
           },
           {
+            "access": "script",
+            "source": {
+              "kind": "current-script"
+            }
+          },
+          {
             "access": "cardinality",
             "source": {
               "kind": "group-input"
@@ -78,6 +110,30 @@
             "access": "type-script",
             "source": {
               "kind": "group-output"
+            }
+          },
+          {
+            "access": "out-point",
+            "source": {
+              "kind": "input"
+            }
+          },
+          {
+            "access": "since",
+            "source": {
+              "kind": "input"
+            }
+          },
+          {
+            "access": "witness",
+            "source": {
+              "kind": "input"
+            }
+          },
+          {
+            "access": "type-script",
+            "source": {
+              "kind": "output"
             }
           }
         ],
@@ -86,14 +142,14 @@
           "exec"
         ]
       },
-      "elf_bytes": 3360,
-      "elf_sha256": "8c26c882737f9db6e93eb894bc8fcbd59c33f929ab092c5e29f39c7297c62590",
+      "elf_bytes": 16184,
+      "elf_sha256": "020ed81d2e900426104c86bf284954538fec786b7dc853100217a59844f2bdb9",
       "entry": "verify",
       "external_obligations": 1,
-      "proof_plan_sha256": "0f8352eddb830cf22b43edd6d681f5331c5127dcba1583ffb85edf26e80fc274",
-      "proof_records": 17,
+      "proof_plan_sha256": "ba8fc3e2ede4f21bee3e21944fc38a3c24befd6ffca5b07f32e53d6c85fdf2f2",
+      "proof_records": 43,
       "semantic_equivalence_claimed": false,
-      "source_sha256": "8c79c36e0a255de350e74f1b42631a0963085dd237562b72ff9fac6a3cb67053",
+      "source_sha256": "0c4941bc430ac15794f5b70d79b79d5ddabb135c30dcfc4c32eb54c80baa546e",
       "strict_issues": 0,
       "trusted": [
         {
@@ -142,19 +198,24 @@
         "typed_semantics": "verified",
         "version": "0.33.0-alpha.2"
       },
-      "compiler": "f3cf04f7e849bc0b228dd29567d4d66640fbb1a8",
+      "compiler": "ff66ab053e07440c522b0b68929be8cb2570d69d",
       "covered_runtime_features": [
         "ckb-consensus-data-hash-field",
         "ckb-declarative-since",
         "ckb-exec-process-replacement",
+        "ckb-script-ref-read",
         "ckb-serialized-script-read",
         "ckb-source-cell-fields",
         "ckb-source-view",
         "ckb-witness-args",
         "source-group-input:GroupInput#0",
         "cell-lock-script-size:SourceView#0",
-        "cell-lock-script-byte:SourceView#0",
-        "witness-size:Witness#0",
+        "current-script-hash:CurrentScript#n/a",
+        "source-input:Input#$index",
+        "cell-lock-hash-read:SourceView#$index",
+        "witness-count:Witness#n/a",
+        "witness-size:Witness#$index",
+        "witness-u32-le-exact:Witness#$index",
         "source-cell-dep:CellDep#0",
         "cell-source-count:SourceView#0",
         "source-cell-dep:CellDep#$for_index",
@@ -162,7 +223,13 @@
         "source-cell-dep:CellDep#$found",
         "cell-data-hash-require:SourceView#$found",
         "exec-process-replacement:CellDep#$found",
-        "exec-target-and-replaced-continuation"
+        "exec-target-and-replaced-continuation",
+        "nostr::authorization::AuthorizationError::InvalidScriptArgs",
+        "nostr::authorization::AuthorizationError::NoWitness",
+        "nostr::authorization::AuthorizationError::Encoding",
+        "nostr::authorization::AuthorizationError::WrongWitnessArgs",
+        "ckb-witness-args",
+        "witness-u32-le-exact:Witness#n/a"
       ],
       "effects": {
         "context_reads": [
@@ -179,15 +246,27 @@
             }
           },
           {
+            "access": "script",
+            "source": {
+              "kind": "current-script"
+            }
+          },
+          {
             "access": "lock-script",
             "source": {
               "kind": "group-input"
             }
           },
           {
+            "access": "lock-script",
+            "source": {
+              "kind": "input"
+            }
+          },
+          {
             "access": "witness",
             "source": {
-              "kind": "group-input"
+              "kind": "input"
             }
           }
         ],
@@ -196,14 +275,14 @@
           "exec"
         ]
       },
-      "elf_bytes": 4536,
-      "elf_sha256": "4505b37f0f4ec91a602d6b77c24643dd8e51b4dbbc84a9fe68a1cf74b38da94e",
+      "elf_bytes": 5312,
+      "elf_sha256": "d927f45a5deba04859bb140623244ff1cc224e72cc4b4eb0d16d8cd46ec078cf",
       "entry": "authorize",
       "external_obligations": 1,
-      "proof_plan_sha256": "bc7388d4372ef7692871ff6178729e60acfe48102203ac2ac58721fb4fd84754",
-      "proof_records": 19,
+      "proof_plan_sha256": "9d0febd585527ebbbcfbe2b499b03ab933eb2fbd2f3c24c8870dcb8cff25f682",
+      "proof_records": 30,
       "semantic_equivalence_claimed": false,
-      "source_sha256": "9a587ccbb98445ce9bce0eadf06857142a50f90f56c7881b566107d19d7e1082",
+      "source_sha256": "5704cfbaf201552266ed615b73361aaa351706c76e5a50725b703e2efe9d0789",
       "strict_issues": 0,
       "trusted": [
         {

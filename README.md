@@ -1,6 +1,6 @@
 # Nostr Binding in CellScript
 
-[Signed replay on 0.40](research/checked-v17/) covers 2 entries and 36 proof records in each admission mode. Both modes passed 13 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+[Earlier signed replay on 0.40](research/checked-v17/) covers 2 entries and 36 proof records in each admission mode. Both modes passed 13 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
 An independent Grand Translation research project based on
 [nervosnetwork/nostr-binding at eef134e](https://github.com/nervosnetwork/nostr-binding/tree/eef134e0a09dd07ccc367eb4eca84c1a5a73fb8b).
@@ -26,19 +26,19 @@ implies no upstream endorsement or affiliation.
 
 ## What the experiments cover
 
-- [Lock](lock/src/main.cell) checks the argument layout, proof-of-work key
-  constraint, witness presence and verifier identity. [Binding](binding/src/main.cell)
-  enforces exact arguments and group cardinality, and delegates event
+- [Lock](lock/src/main.cell) checks the argument layout, the [shared WitnessArgs schema](wire/src/main.cell),
+  seal presence and verifier identity. [Binding](binding/src/main.cell)
+  enforces exact arguments and group cardinality, verifies the packed origin on mint and delegates event
   validation on creation. Both programs use `ckb::trusted_exec_cell_dep_no_args`.
   The upstream verifier reads the transaction directly.
 - [36 original tests](docs/upstream.txt) pass on the two archived binaries.
-  [35 paired CKB-VM cases](docs/VERIFICATION.md) agree on acceptance, including
-  26 rejections. Two Lock rejection codes differ. Eight extra mixed runs and
+  [44 paired CKB-VM cases](docs/VERIFICATION.md) agree on acceptance, including
+  35 rejections. Every numerical group exit matches. Eight extra mixed runs and
   two missing-verifier controls exercise the trust boundary.
 - [12 signed transactions](docs/SIGNED.md) committed on a disposable CKB node.
   Four original and translated combinations each mint, transfer to a second
   key and burn. The node rejected 20 negative controls in dry-run.
-- [Developer and Architect](research/admission/README.md) reproduce all nine
+- The earlier [Developer and Architect study](research/admission/README.md) reproduced all nine
   signed transactions containing CellScript groups, byte for byte.
   The three original-only controls remain outside ProtocolBundle admission.
 - [Compiler feedback](CELLSCRIPT_FEEDBACK.md) records the checked
@@ -63,10 +63,7 @@ checks artifacts, runs the upstream tests and reproduces the VM snapshot.
 The second includes the first and verifies the signed archive offline after
 dependency setup. The last starts a fresh local node at [this revision](node/ckb.rev).
 It can build CKB if the path is omitted and Rust 1.95.0 is installed.
-Run `./research/admission/replay.sh` with Node.js 22.18.0 for the
-[SDK checks](research/admission/README.md#reproduce). Run
-`./research/type-id-exec/replay.sh` for the separate [origin precheck](research/type-id-exec/README.md#reproduce).
-Both use the same compiler pin as the main programs.
+The SDK and origin studies reproduce at the [earlier revision](https://github.com/CellScript-Labs/cellscript-nostr-binding/tree/f07854cedc970a39fa631a928915daf72d859f37).
 
 Use these programs only in reviewed research environments. The trials use
 Data2 Script identities. Existing Cells and clients still need their original

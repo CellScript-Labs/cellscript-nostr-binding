@@ -1,18 +1,36 @@
 // SPDX-License-Identifier: MIT
 module nostr::authorization;
 
+error AuthorizationError {
+    NoWitness = 1,
+    Encoding = 4,
+    InvalidScriptArgs = 15,
+    WrongWitnessArgs = 27,
+}
+
+use nostr_wire::{script_prefix, valid_witness, has_seal};
+
+struct LockArgs has fixed, serializable {
+    difficulty: u8,
+    key_hash: [u8; 20],
+}
+
 pub lock authorize() {
     let owner = source::group_input(0);
-    // Molecule Script prefix, one difficulty byte, then 20 bytes of key hash.
-    require ckb::cell_lock_size(owner) == 74;
-    if ckb::cell_lock_u8(owner, 53) != 0 {
-        for i in 0..20 {
-            require ckb::cell_lock_u8(owner, 54 + i) == 0;
-        }
+    require ckb::cell_lock_size(owner) == script_prefix() + encoded_size::<LockArgs>()
+        else AuthorizationError::InvalidScriptArgs;
+    let current = ckb::current_script_hash();
+    let mut index: u64 = 0;
+    while ckb::cell_lock_hash(source::input(index)) != current {
+        index += 1;
     }
-    // The Lock witness commits to this transaction and its group via a Nostr event.
-    // Preserve the signer's exact event length and all sibling fields.
-    require witness::size(owner) >= 16;
+    require index < witness::count() else AuthorizationError::NoWitness;
+    let slot = source::input_view(index);
+    require valid_witness(slot) else AuthorizationError::Encoding;
+    require has_seal(slot) else AuthorizationError::WrongWitnessArgs;
+
+    // The original verifier checks the event and nonce target before the
+    // nonempty key rule for proof of work. Never reject that key early.
     let verifier = Hash::from_bytes(b"\x2e\xff\xea\x19\xff\x30\x24\xb5\xb0\xfb\x4c\x0c\x59\xc3\x79\xe7\x61\x01\x10\xe7\xe3\xfe\x7a\xe0\x03\x24\x7b\x11\x15\xe5\x97\x95");
     let count = ckb::cell_count(source::cell_dep(0));
     let mut found = count;
